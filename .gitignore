@@ -1,6 +1,8 @@
 
 ###> symfony/framework-bundle ###
 /.env
+/.env.dev
+/.env.test
 /.env.local
 /.env.local.php
 /.env.*.local
@@ -15,3 +17,6 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Documentacion y ficheros operativos locales
+/README_DEPLOY.md
