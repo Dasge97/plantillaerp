@@ -1,0 +1,255 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Agenda{% endblock %}
+{% block page_title %}{% endblock %}
+{% block page_eyebrow %}{% endblock %}
+{% block header_badge %}{% endblock %}
+
+{% block body %}
+    <div class="{{ isPublicAgenda ? 'public-agenda-shell' : '' }}">
+
+    {% set navPreviousDate = view == 'month' ? date|date_modify('-1 month') : (view == 'week' ? date|date_modify('-7 days') : date|date_modify('-1 day')) %}
+    {% set navNextDate = view == 'month' ? date|date_modify('+1 month') : (view == 'week' ? date|date_modify('+7 days') : date|date_modify('+1 day')) %}
+
+    {% set weekdayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] %}
+    {% set monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'] %}
+    <div class="agenda-hero">
+        <h1 class="agenda-hero__date">
+            {{ weekdayNames[date|date('w')]|capitalize }}, {{ date|date('j') }} de {{ monthNames[date|date('n') - 1] }} {{ date|date('Y') }}
+        </h1>
+        <form class="agenda-toolbar agenda-toolbar--nav agenda-toolbar--hero agenda-toolbar__row" method="get" role="toolbar">
+            <input type="hidden" name="view" value="{{ view }}">
+            {% if employees|length > 1 %}
+                <input type="hidden" name="employee" value="{{ selectedEmployeeId }}">
+            {% endif %}
+
+            <div class="agenda-toolbar__group">
+                <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: view, date: navPreviousDate|date('Y-m-d'), employee: selectedEmployeeId}) }}">Anterior</a>
+                <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: view}) }}">Hoy</a>
+                <a class="btn btn-outline-secondary rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: view, date: navNextDate|date('Y-m-d'), employee: selectedEmployeeId}) }}">Siguiente</a>
+            </div>
+
+            <span class="agenda-toolbar__separator"></span>
+
+            <div class="agenda-toolbar__group">
+                <a class="btn {{ view == 'day' ? 'btn-success' : 'btn-outline-secondary' }} rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: 'day', date: date|date('Y-m-d'), employee: selectedEmployeeId}) }}">Día</a>
+                <a class="btn {{ view == 'week' ? 'btn-success' : 'btn-outline-secondary' }} rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: 'week', date: date|date('Y-m-d'), employee: selectedEmployeeId}) }}">Semana</a>
+                <a class="btn {{ view == 'month' ? 'btn-success' : 'btn-outline-secondary' }} rounded-pill px-3" href="{{ path('app_reservations_agenda', {view: 'month', date: date|date('Y-m-d'), employee: selectedEmployeeId}) }}">Mes</a>
+            </div>
+
+            <button class="btn btn-outline-secondary agenda-toolbar__refresh" type="submit" title="Actualizar agenda">↻</button>
+        </form>
+    </div>
+
+    <section class="calendar-shell mt-4">
+        <p class="calendar-shell__hint mb-0">Haz clic en un dia laborable para solicitar una cita. Sabados y domingos permanecen cerrados.</p>
+
+        {% if view == 'month' %}
+            <div class="calendar-layout calendar-layout--full">
+                <div class="calendar-layout__main">
+                    <div class="calendar-month-grid">
+                        {% for weekday in ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] %}
+                            <div class="calendar-month-grid__weekday">{{ weekday }}</div>
+                        {% endfor %}
+
+                        {% for week in monthGrid %}
+                            {% for day in week %}
+                                <article class="calendar-month-grid__day {{ day.isCurrentMonth ? '' : 'calendar-month-grid__day--muted' }} {{ day.isToday ? 'calendar-month-grid__day--today' : '' }} {{ day.date|date('Y-m-d') == date|date('Y-m-d') ? 'calendar-month-grid__day--selected' : '' }} {{ day.isBookable ? '' : 'calendar-month-grid__day--closed' }}"
+                                         {% if day.isBookable %}data-agenda-open-modal data-date="{{ day.date|date('Y-m-d') }}" data-time="09:00" data-employee="{{ selectedEmployeeId }}"{% endif %}>
+                                    <div class="calendar-month-grid__day-top">
+                                        <div class="calendar-month-grid__day-number">{{ day.date|date('j') }}</div>
+                                    </div>
+
+                                    <div class="calendar-month-grid__markers">
+                                        {% set hasReservations = day.agendaBlocks|filter(block => block.type.value == 'reservation')|length > 0 %}
+                                        {% set hasBlocks = day.agendaBlocks|filter(block => block.type.value == 'manual_block')|length > 0 %}
+                                        {% if hasReservations %}
+                                            <span class="calendar-month-grid__marker calendar-month-grid__marker--reservation" title="Hay citas este día"></span>
+                                        {% endif %}
+                                        {% if hasBlocks %}
+                                            <span class="calendar-month-grid__marker calendar-month-grid__marker--blocked" title="Hay bloqueos este día"></span>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% elseif view == 'week' %}
+            <div class="calendar-layout calendar-layout--full">
+                <div class="calendar-layout__main">
+                    {% for board in weeklyBoards %}
+                        <section class="schedule-board mb-4">
+                            <header class="schedule-board__header">
+                                <strong>{{ board.employee.name }}</strong>
+                                <span>{{ board.employee.workdayStartTime|date('H:i') }} - {{ board.employee.workdayEndTime|date('H:i') }}</span>
+                            </header>
+                            <div class="schedule-grid schedule-grid--week">
+                                <div class="schedule-grid__corner"></div>
+                                {% for day in weekDays %}
+                                    <div class="schedule-grid__day-header {{ day|date('N') in ['6', '7'] ? 'schedule-grid__day-header--closed' : '' }} {{ day|date('Y-m-d') == date|date('Y-m-d') ? 'schedule-grid__day-header--selected' : '' }}">
+                                        <strong>{{ day|date('D') }}</strong>
+                                        <span>{{ day|date('d/m') }}</span>
+                                    </div>
+                                {% endfor %}
+
+                                {% for time in scheduleTimeLabels %}
+                                    <div class="schedule-grid__time">
+                                        <strong>{{ time }}</strong>
+                                        <span>{{ intervalMinutes }} min</span>
+                                    </div>
+                                    {% for day in board.days %}
+                                        {% set slotStartTs = (day.date|date('Y-m-d') ~ ' ' ~ time)|date('U') %}
+                                        {% set slotEndTs = slotStartTs + (intervalMinutes * 60) %}
+                                        {% set reservationBlock = day.agendaBlocks|filter(block => block.type.value == 'reservation' and block.startDateTime|date('U') < slotEndTs and block.endDateTime|date('U') > slotStartTs)|first %}
+                                        {% set manualBlock = day.agendaBlocks|filter(block => block.type.value == 'manual_block' and block.startDateTime|date('U') < slotEndTs and block.endDateTime|date('U') > slotStartTs)|first %}
+                                        <div class="schedule-grid__cell {{ day.isWorkingDay ? '' : 'schedule-grid__cell--off' }} {{ reservationBlock ? 'schedule-grid__cell--reserved' : '' }} {{ manualBlock ? 'schedule-grid__cell--blocked' : '' }}"
+                                             {% if day.isWorkingDay and not reservationBlock and not manualBlock %}data-agenda-open-modal data-date="{{ day.date|date('Y-m-d') }}" data-time="{{ time }}" data-employee="{{ board.employee.id }}"{% endif %}>
+                                            {% if reservationBlock %}
+                                                <div class="schedule-grid__label">
+                                                    <small>{{ reservationBlock.startDateTime|date('H:i') }}</small>
+                                                </div>
+                                            {% elseif manualBlock %}
+                                                <div class="schedule-grid__label schedule-grid__label--blocked">
+                                                    <small>{{ manualBlock.type.label }}</small>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </section>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="calendar-layout calendar-layout--full">
+                <div class="calendar-layout__main">
+                    <div class="schedule-grid schedule-grid--day">
+                        <div class="schedule-grid__corner"></div>
+                        {% for board in agendaBoards %}
+                            <div class="schedule-grid__day-header {{ board.isWorkingDay ? '' : 'schedule-grid__day-header--closed' }}">
+                                <strong>{{ board.employee.name }}</strong>
+                                <span>{% if board.isWorkingDay %}{{ board.employee.workdayStartTime|date('H:i') }} - {{ board.employee.workdayEndTime|date('H:i') }}{% else %}Cerrado{% endif %}</span>
+                            </div>
+                        {% endfor %}
+
+                        {% for time in scheduleTimeLabels %}
+                            <div class="schedule-grid__time">
+                                <strong>{{ time }}</strong>
+                                <span>{{ intervalMinutes }} min</span>
+                            </div>
+                            {% for board in agendaBoards %}
+                                {% set reservation = board.events|filter(event => event.reservation and event.reservation.startDateTime|date('H:i') == time)|first %}
+                                {% set timeBlock = board.events|filter(event => event.timeBlock and event.timeBlock.startDateTime|date('H:i') == time)|first %}
+                                <div class="schedule-grid__cell {{ board.isWorkingDay ? '' : 'schedule-grid__cell--off' }} {{ reservation ? 'schedule-grid__cell--reserved' : '' }} {{ timeBlock ? 'schedule-grid__cell--blocked' : '' }}"
+                                     {% if board.isWorkingDay and not reservation and not timeBlock %}data-agenda-open-modal data-date="{{ date|date('Y-m-d') }}" data-time="{{ time }}" data-employee="{{ board.employee.id }}"{% endif %}>
+                                    {% if reservation and reservation.reservation %}
+                                        <div class="schedule-grid__label">
+                                            <small>{{ reservation.reservation.startDateTime|date('H:i') }}</small>
+                                        </div>
+                                    {% elseif timeBlock and timeBlock.timeBlock %}
+                                        <div class="schedule-grid__label schedule-grid__label--blocked">
+                                            <small>{{ timeBlock.timeBlock.type.label }}</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if quickReservationForm %}
+        <div class="modal fade" id="agendaCreateModal" tabindex="-1" aria-labelledby="agendaCreateModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h2 class="modal-title h5" id="agendaCreateModalLabel">Solicitar cita</h2>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    {{ form_start(quickReservationForm) }}
+                        <div class="modal-body">
+                            <p class="modal-copy">Completa tus datos y el negocio recibira tu solicitud de cita en la franja seleccionada.</p>
+                            <input type="hidden" name="_agenda_view" value="{{ view }}">
+                            <input type="hidden" name="_agenda_date" value="{{ date|date('Y-m-d') }}">
+                            <input type="hidden" name="_agenda_employee" value="{{ selectedEmployeeId }}">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">{{ form_row(quickReservationForm.clientName) }}</div>
+                                <div class="col-12 col-md-6">{{ form_row(quickReservationForm.clientPhone) }}</div>
+                                <div class="col-12 col-md-6">{{ form_row(quickReservationForm.service) }}</div>
+                                <div class="col-12 col-md-6">{{ form_row(quickReservationForm.employee) }}</div>
+                                <div class="col-12 col-md-6">{{ form_row(quickReservationForm.startDateTime) }}</div>
+                                <div class="col-12">{{ form_row(quickReservationForm.notes) }}</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success rounded-pill px-4">Enviar solicitud</button>
+                        </div>
+                    {{ form_end(quickReservationForm) }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    </div>
+{% endblock %}
+
+{% block javascripts_bottom %}
+    {{ parent() }}
+    {% if quickReservationForm %}
+        <script>
+            (() => {
+                const modalElement = document.getElementById('agendaCreateModal');
+                if (!modalElement) {
+                    return;
+                }
+
+                const modal = new bootstrap.Modal(modalElement);
+                const startInput = modalElement.querySelector('[name$="[startDateTime]"]');
+                const employeeInput = modalElement.querySelector('[name$="[employee]"]');
+                const returnDateInput = modalElement.querySelector('input[name="_agenda_date"]');
+                const returnEmployeeInput = modalElement.querySelector('input[name="_agenda_employee"]');
+
+                document.querySelectorAll('[data-agenda-open-modal]').forEach((trigger) => {
+                    trigger.addEventListener('click', (event) => {
+                        if (event.target.closest('.calendar-month-grid__day-link') || event.target.closest('.calendar-entry')) {
+                            return;
+                        }
+
+                        const date = trigger.dataset.date || '';
+                        const time = trigger.dataset.time || '09:00';
+                        const employee = trigger.dataset.employee || '';
+
+                        if (startInput && date) {
+                            startInput.value = `${date}T${time}`;
+                        }
+
+                        if (employeeInput) {
+                            employeeInput.value = employee;
+                        }
+
+                        if (returnDateInput && date) {
+                            returnDateInput.value = date;
+                        }
+
+                        if (returnEmployeeInput) {
+                            returnEmployeeInput.value = employee;
+                        }
+
+                        modal.show();
+                    });
+                });
+
+                {% if quickReservationForm.vars.submitted and not quickReservationForm.vars.valid %}
+                    modal.show();
+                {% endif %}
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

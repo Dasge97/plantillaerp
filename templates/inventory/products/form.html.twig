@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <section class="form-card">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-12 col-md-4">{{ form_row(form.sku) }}</div>
+                <div class="col-12 col-md-8">{{ form_row(form.name) }}</div>
+                <div class="col-12">{{ form_row(form.description) }}</div>
+                <div class="col-12 col-md-4">{{ form_row(form.stockMinimum) }}</div>
+                {% if form.stockCurrent is defined %}
+                    <div class="col-12 col-md-4">{{ form_row(form.stockCurrent) }}</div>
+                {% endif %}
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                {{ form_row(form.save) }}
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_inventory_products_index') }}">Cancelar</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

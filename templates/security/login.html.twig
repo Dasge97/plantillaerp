@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Login{% endblock %}
+{% block page_title %}Login{% endblock %}
+
+{% block body %}
+    <main class="login-shell container-fluid py-5">
+        <section class="login-card mx-auto shadow-lg border-0">
+            <div class="eyebrow">Acceso</div>
+            <h1 class="login-title">Login base</h1>
+            <p class="login-copy">
+                Entra con el usuario administrador inicial para operar el MVP desplegado.
+            </p>
+
+            {% if error %}
+                <div class="alert alert-danger rounded-4 border-0 shadow-sm">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form method="post" class="vstack gap-3">
+                <div>
+                    <label class="form-label fw-semibold" for="email">Email</label>
+                    <input class="form-control form-control-lg" id="email" type="email" name="email" value="{{ last_username }}" autocomplete="email" required>
+                </div>
+
+                <div>
+                    <label class="form-label fw-semibold" for="password">Password</label>
+                    <input class="form-control form-control-lg" id="password" type="password" name="password" autocomplete="current-password" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="actions">
+                    <button class="btn btn-success btn-lg rounded-pill px-4" type="submit">Entrar</button>
+                    <a class="btn btn-outline-secondary btn-lg rounded-pill px-4" href="{{ path('app_home') }}">Volver</a>
+                </div>
+            </form>
+        </section>
+    </main>
+{% endblock %}

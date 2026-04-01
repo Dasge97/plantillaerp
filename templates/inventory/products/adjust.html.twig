@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Movimiento de stock{% endblock %}
+{% block page_title %}Movimiento de stock{% endblock %}
+
+{% block body %}
+    <section class="form-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <div class="eyebrow">{{ product.sku }}</div>
+                <h2 class="h5 mb-0">{{ product.name }}</h2>
+                <p class="mb-0 text-body-secondary">Stock actual: {{ item.stockCurrent }} | Mínimo: {{ item.stockMinimum }}</p>
+            </div>
+        </div>
+
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-12 col-md-4">{{ form_row(form.type) }}</div>
+                <div class="col-12 col-md-4">{{ form_row(form.quantity) }}</div>
+                <div class="col-12">{{ form_row(form.reason) }}</div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                {{ form_row(form.save) }}
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_inventory_products_index') }}">Volver</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+
+    <section class="table-card mt-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h3 class="h6 mb-0">Últimos movimientos</h3>
+                <p class="mb-0 text-body-secondary">Historial reciente de entradas, salidas y ajustes.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Motivo</th>
+                        <th>Usuario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.createdAt|date('Y-m-d H:i') }}</td>
+                        <td>
+                            {% set kind = movement.type %}
+                            {% if kind == constant('App\\Modules\\Inventory\\Domain\\Entity\\InventoryMovement::TYPE_IN') %}
+                                <span class="badge bg-success">Entrada</span>
+                            {% elseif kind == constant('App\\Modules\\Inventory\\Domain\\Entity\\InventoryMovement::TYPE_OUT') %}
+                                <span class="badge bg-danger">Salida</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Ajuste</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ movement.quantity }}</td>
+                        <td>{{ movement.reason ?? '—' }}</td>
+                        <td>{{ movement.user ? movement.user.email : '—' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-body-secondary">Sin movimientos registrados.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

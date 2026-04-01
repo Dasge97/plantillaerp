@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block body %}
+    {% embed 'ui/_list_toolbar.html.twig' with {description: 'Base de clientes de la empresa activa.'} %}
+        {% block actions %}
+            <a class="btn btn-success rounded-pill px-4" href="{{ path('app_clients_new') }}">Nuevo cliente</a>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Clientes de la empresa', subtitle: 'Listado base para trabajar reservas y seguimiento.'} %}
+        {% block head %}
+            <th>Nombre</th>
+            <th>Telefono</th>
+            <th>Notas</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for client in clients %}
+                <tr>
+                    <td>{{ client.name }}</td>
+                    <td>{{ client.phone }}</td>
+                    <td>{{ client.notes ?: 'Sin notas' }}</td>
+                    <td class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_clients_show', {id: client.id}) }}">Ver</a>
+                        <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_clients_edit', {id: client.id}) }}">Editar</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="py-5">
+                        {% include 'ui/_empty_state.html.twig' with {
+                            title: 'Todavia no hay clientes',
+                            description: 'Anade una ficha basica para empezar a registrar reservas y construir historial del negocio.',
+                            primary_label: 'Crear cliente',
+                            primary_href: path('app_clients_new')
+                        } %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

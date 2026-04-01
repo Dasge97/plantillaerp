@@ -1,0 +1,5 @@
+{% set value = status is same as(null) ? '' : (status.value is defined ? status.value : status) %}
+{% set label = value == 'confirmed' ? 'Confirmada' : (value == 'cancelled' ? 'Cancelada' : 'Pendiente') %}
+{% set badgeClass = value == 'confirmed' ? 'text-bg-success' : (value == 'cancelled' ? 'text-bg-secondary' : 'text-bg-warning') %}
+
+<span class="badge rounded-pill {{ badgeClass }} erp-status-badge">{{ label }}</span>

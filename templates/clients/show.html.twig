@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | {{ client.name }}{% endblock %}
+{% block page_title %}{{ client.name }}{% endblock %}
+
+{% block body %}
+    <section class="row g-4">
+        <article class="col-12 col-xl-4">
+            <div class="page-card h-100">
+                <h2 class="h5 mb-3">Ficha del cliente</h2>
+                <p><strong>Telefono</strong> {{ client.phone }}</p>
+                <p><strong>Notas</strong> {{ client.notes ?: 'Sin notas internas.' }}</p>
+                <div class="actions mt-3">
+                    <a class="btn btn-success rounded-pill px-4" href="{{ path('app_clients_edit', {id: client.id}) }}">Editar ficha</a>
+                    <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_clients_index') }}">Volver</a>
+                </div>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-8">
+            {% embed 'ui/_data_table.html.twig' with {title: 'Proximas reservas', subtitle: 'Las siguientes citas previstas para este cliente.'} %}
+                {% block head %}
+                    <th>Fecha</th>
+                    <th>Servicio</th>
+                    <th>Empleado</th>
+                    <th>Estado</th>
+                    <th></th>
+                {% endblock %}
+
+                {% block body_rows %}
+                    {% for reservation in upcomingReservations %}
+                        <tr>
+                            <td>{{ reservation.startDateTime|date('d/m/Y H:i') }}</td>
+                            <td>{{ reservation.service.name }}</td>
+                            <td>{{ reservation.employee.name }}</td>
+                            <td>{% include 'ui/_status_badge.html.twig' with {status: reservation.status} %}</td>
+                            <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_reservations_show', {id: reservation.id}) }}">Abrir</a></td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="py-5">
+                                {% include 'ui/_empty_state.html.twig' with {
+                                    title: 'No hay proximas reservas',
+                                    description: 'Este cliente no tiene citas futuras registradas ahora mismo.'
+                                } %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endblock %}
+            {% endembed %}
+        </article>
+    </section>
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Historial de reservas', subtitle: 'Historial completo del cliente en la instancia actual.'} %}
+        {% block head %}
+            <th>Fecha</th>
+            <th>Servicio</th>
+            <th>Empleado</th>
+            <th>Estado</th>
+            <th>Codigo</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for reservation in reservationHistory %}
+                <tr>
+                    <td>{{ reservation.startDateTime|date('d/m/Y H:i') }}</td>
+                    <td>{{ reservation.service.name }}</td>
+                    <td>{{ reservation.employee.name }}</td>
+                    <td>{% include 'ui/_status_badge.html.twig' with {status: reservation.status} %}</td>
+                    <td>{{ reservation.code }}</td>
+                    <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_reservations_show', {id: reservation.id}) }}">Abrir</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="py-5">
+                        {% include 'ui/_empty_state.html.twig' with {
+                            title: 'Aun no hay historial',
+                            description: 'Este cliente todavia no tiene reservas registradas en el sistema.'
+                        } %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

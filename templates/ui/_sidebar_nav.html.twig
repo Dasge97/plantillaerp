@@ -1,0 +1,34 @@
+<div>
+    <div class="brand-mark">PlantillaERP</div>
+    <p class="sidebar-copy mb-0">{{ currentUser ? 'ERP modular para reservas, clientes, servicios y equipo.' : 'Agenda pública para solicitar citas y conocer la disponibilidad del negocio.' }}</p>
+</div>
+
+<nav class="sidebar-nav nav flex-column gap-2">
+    <a class="sidebar-link nav-link {{ currentRoute starts with 'app_reservations_agenda' ? 'is-active' : '' }}" href="{{ path('app_reservations_agenda') }}">Agenda</a>
+    {% if currentUser %}
+        <a class="sidebar-link nav-link {{ currentRoute starts with 'app_home' ? 'is-active' : '' }}" href="{{ path('app_home') }}">Dashboard</a>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="sidebar-link nav-link {{ currentRoute starts with 'app_inventory_products' ? 'is-active' : '' }}" href="{{ path('app_inventory_products_index') }}">Inventario</a>
+            <a class="sidebar-link nav-link {{ currentRoute starts with 'app_notifications' ? 'is-active' : '' }}" href="{{ path('app_notifications_index') }}">Notificaciones</a>
+        {% endif %}
+        <a class="sidebar-link nav-link {{ currentRoute in ['app_reservations_index', 'app_reservations_new', 'app_reservations_show', 'app_reservations_edit', 'app_reservations_lookup'] ? 'is-active' : '' }}" href="{{ path('app_reservations_index') }}">Reservas</a>
+        <a class="sidebar-link nav-link {{ currentRoute starts with 'app_services' ? 'is-active' : '' }}" href="{{ path('app_services_index') }}">Servicios</a>
+        {% if is_granted('ROLE_ADMIN') %}
+            <a class="sidebar-link nav-link {{ currentRoute starts with 'app_clients' ? 'is-active' : '' }}" href="{{ path('app_clients_index') }}">Clientes</a>
+            <a class="sidebar-link nav-link {{ currentRoute starts with 'app_staff' ? 'is-active' : '' }}" href="{{ path('app_staff_index') }}">Equipo</a>
+            <a class="sidebar-link nav-link {{ currentRoute starts with 'app_company_settings' ? 'is-active' : '' }}" href="{{ path('app_company_settings') }}">Configuracion</a>
+        {% endif %}
+        <a class="sidebar-link nav-link {{ currentRoute starts with 'app_reservations_lookup' ? 'is-active' : '' }}" href="{{ path('app_reservations_lookup') }}">Busqueda por codigo</a>
+    {% endif %}
+</nav>
+
+<div class="sidebar-footer">
+    {% if currentUser %}
+        <strong>{{ currentUser.email }}</strong>
+        <span>{{ currentUser.company.name }}</span>
+        <a class="btn btn-outline-light w-100 rounded-pill" href="{{ path('app_logout') }}">Cerrar sesion</a>
+    {% else %}
+        <span>Accede con tu usuario para gestionar el negocio desde la misma interfaz.</span>
+        <a class="btn btn-outline-light w-100 rounded-pill" href="{{ path('app_login') }}">Login</a>
+    {% endif %}
+</div>

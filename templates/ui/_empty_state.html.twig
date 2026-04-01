@@ -1,0 +1,13 @@
+<div class="empty-state text-center mx-auto">
+    <div class="empty-state__icon">{{ icon|default('+') }}</div>
+    <h3 class="h5 mb-2">{{ title }}</h3>
+    <p class="text-body-secondary mb-3">{{ description }}</p>
+    {% if primary_label is defined and primary_href is defined %}
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-success rounded-pill px-4" href="{{ primary_href }}">{{ primary_label }}</a>
+            {% if secondary_label is defined and secondary_href is defined %}
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ secondary_href }}">{{ secondary_label }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

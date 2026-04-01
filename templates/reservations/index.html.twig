@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Reservas{% endblock %}
+{% block page_title %}Reservas{% endblock %}
+
+{% block body %}
+    {% set hasActiveFilters = filters.code or filters.date or filters.status or filters.employee %}
+    {% embed 'ui/_filters_panel.html.twig' with {description: 'Listado de reservas con filtros operativos.'} %}
+        {% block filters %}
+            <div class="d-flex flex-wrap gap-3 align-items-start w-100">
+                <form class="filter-grid flex-grow-1" method="get">
+                    <input class="form-control" type="text" name="code" value="{{ filters.code }}" placeholder="Codigo">
+                    <input class="form-control" type="date" name="date" value="{{ filters.date }}">
+                    <select class="form-select" name="status">
+                        <option value="">Todos los estados</option>
+                        <option value="pending" {{ filters.status == 'pending' ? 'selected' : '' }}>Pendiente</option>
+                        <option value="confirmed" {{ filters.status == 'confirmed' ? 'selected' : '' }}>Confirmada</option>
+                        <option value="cancelled" {{ filters.status == 'cancelled' ? 'selected' : '' }}>Cancelada</option>
+                    </select>
+                    {% if isAdmin %}
+                        <select class="form-select" name="employee">
+                            <option value="">Todos los empleados</option>
+                            {% for employee in employees %}
+                                <option value="{{ employee.id }}" {{ filters.employee == employee.id ? 'selected' : '' }}>{{ employee.name }}</option>
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                    <button class="btn btn-success rounded-pill px-4" type="submit">Filtrar</button>
+                    {% if hasActiveFilters %}
+                        <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_index') }}">Limpiar</a>
+                    {% endif %}
+                </form>
+                {% if isAdmin %}
+                    <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_new') }}">Nueva reserva</a>
+                {% endif %}
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_agenda', {date: filters.date ?: 'now'|date('Y-m-d')}) }}">Ver agenda</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+
+    {% if hasActiveFilters %}
+        <section class="page-card mt-4">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-body-secondary fw-semibold">Filtros activos:</span>
+                {% if filters.code %}<span class="badge text-bg-light border">Codigo: {{ filters.code }}</span>{% endif %}
+                {% if filters.date %}<span class="badge text-bg-light border">Fecha: {{ filters.date }}</span>{% endif %}
+                {% if filters.status %}{% include 'ui/_status_badge.html.twig' with {status: filters.status} %}{% endif %}
+                {% if filters.employee %}
+                    {% set selectedEmployee = employees|filter(employee => employee.id == filters.employee)|first %}
+                    {% if selectedEmployee %}<span class="badge text-bg-light border">Empleado: {{ selectedEmployee.name }}</span>{% endif %}
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Agenda de reservas', subtitle: hasActiveFilters ? 'Resultados ajustados a los filtros aplicados.' : 'Vista general de reservas visibles para el usuario actual.'} %}
+        {% block head %}
+            <th>Codigo</th>
+            <th>Cliente</th>
+            <th>Servicio</th>
+            <th>Empleado</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Estado</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for reservation in reservations %}
+                <tr>
+                    <td>{{ reservation.code }}</td>
+                    <td>{{ reservation.client.name }}</td>
+                    <td>{{ reservation.service.name }}</td>
+                    <td>{{ reservation.employee.name }}</td>
+                    <td>{{ reservation.startDateTime|date('d/m/Y H:i') }}</td>
+                    <td>{{ reservation.endDateTime|date('d/m/Y H:i') }}</td>
+                    <td>{% include 'ui/_status_badge.html.twig' with {status: reservation.status} %}</td>
+                    <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_reservations_show', {id: reservation.id}) }}">Ver</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8" class="py-5">
+                        <div class="empty-state text-center mx-auto">
+                            <div class="empty-state__icon">+</div>
+                            <h3 class="h5 mb-2">No hay reservas con ese criterio</h3>
+                            <p class="text-body-secondary mb-3">Prueba a limpiar filtros o cambia la fecha, el empleado o el estado para ampliar resultados.</p>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_index') }}">Limpiar filtros</a>
+                                {% if isAdmin %}
+                                    <a class="btn btn-success rounded-pill px-4" href="{{ path('app_reservations_new') }}">Crear reserva</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

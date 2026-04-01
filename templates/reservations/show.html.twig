@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Reserva {{ reservation.code }}{% endblock %}
+{% block page_title %}Reserva {{ reservation.code }}{% endblock %}
+
+{% block body %}
+    <section class="row g-4">
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100">
+            <h2>Detalle</h2>
+            <p><strong>Cliente</strong>
+                {% if isAdmin %}
+                    <a class="text-decoration-underline" href="{{ path('app_clients_show', {id: reservation.client.id}) }}">{{ reservation.client.name }}</a>
+                {% else %}
+                    {{ reservation.client.name }}
+                {% endif %}
+            </p>
+            <p><strong>Servicio</strong> {{ reservation.service.name }}</p>
+            <p><strong>Empleado</strong> {{ reservation.employee.name }}</p>
+            <p><strong>Estado</strong> {% include 'ui/_status_badge.html.twig' with {status: reservation.status} %}</p>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100">
+            <h2>Agenda</h2>
+            <p><strong>Inicio</strong> {{ reservation.startDateTime|date('d/m/Y H:i') }}</p>
+            <p><strong>Fin</strong> {{ reservation.endDateTime|date('d/m/Y H:i') }}</p>
+            <p><strong>Codigo publico</strong> {{ reservation.code }}</p>
+            <p><strong>Notas internas</strong> {{ reservation.internalNotes ?: 'Sin notas operativas.' }}</p>
+            </div>
+        </article>
+    </section>
+
+    {% if isAdmin %}
+        <div class="actions" style="margin-top: 20px;">
+            <a class="btn btn-success rounded-pill px-4" href="{{ path('app_reservations_edit', {id: reservation.id}) }}">Editar</a>
+            <form method="post" action="{{ path('app_reservations_cancel', {id: reservation.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ reservation.id) }}">
+                <button class="btn btn-outline-secondary rounded-pill px-4" type="submit">Cancelar reserva</button>
+            </form>
+        </div>
+    {% endif %}
+{% endblock %}

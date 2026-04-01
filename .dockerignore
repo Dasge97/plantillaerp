@@ -1,0 +1,8 @@
+.git
+.gitignore
+/var
+/vendor
+/node_modules
+/docker-compose.override.generated.yml
+/deployment.config.json
+/tests

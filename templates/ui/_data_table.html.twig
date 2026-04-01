@@ -1,0 +1,26 @@
+<section class="table-card {{ class|default('') }}">
+    {% if title is defined and title %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1">{{ title }}</h2>
+                {% if subtitle is defined and subtitle %}
+                    <p class="text-body-secondary mb-0">{{ subtitle }}</p>
+                {% endif %}
+            </div>
+            {% block header_actions %}{% endblock %}
+        </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    {% block head %}{% endblock %}
+                </tr>
+            </thead>
+            <tbody>
+                {% block body_rows %}{% endblock %}
+            </tbody>
+        </table>
+    </div>
+</section>

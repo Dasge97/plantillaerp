@@ -1,0 +1,32 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      APP_SECRET: ${APP_SECRET:-change-me-in-production}
+      DEFAULT_URI: http://localhost
+      DATABASE_URL: postgresql://plantillaerp:plantillaerp_stable_password@database:5432/plantillaerp?serverVersion=16&charset=utf8
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plantillaerp
+      POSTGRES_USER: plantillaerp
+      POSTGRES_PASSWORD: plantillaerp_stable_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plantillaerp -d plantillaerp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

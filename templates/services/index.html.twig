@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Servicios{% endblock %}
+{% block page_title %}Servicios{% endblock %}
+
+{% block body %}
+    {% embed 'ui/_list_toolbar.html.twig' with {description: 'Catalogo de servicios visible segun tus permisos.'} %}
+        {% block actions %}
+            {% if isAdmin %}
+                <a class="btn btn-success rounded-pill px-4" href="{{ path('app_services_new') }}">Nuevo servicio</a>
+            {% endif %}
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Servicios disponibles', subtitle: 'Vista operativa del catalogo con precio, duracion y estado.'} %}
+        {% block head %}
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Duracion</th>
+            <th>Estado</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for service in services %}
+                <tr>
+                    <td>{{ service.name }}</td>
+                    <td>{{ service.price.format }}</td>
+                    <td>{{ service.durationMinutes }} min</td>
+                    <td>{% include 'ui/_boolean_badge.html.twig' with {active: service.isActive} %}</td>
+                    <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_services_show', {id: service.id}) }}">Ver</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="py-5">
+                        {% include 'ui/_empty_state.html.twig' with {
+                            title: 'Todavia no hay servicios',
+                            description: 'Crea el primer servicio del catalogo para poder asignarlo al equipo y empezar a reservar.',
+                            primary_label: 'Crear servicio',
+                            primary_href: path('app_services_new')
+                        } %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

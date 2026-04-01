@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block body %}
+    <section class="row g-3 mb-4">
+        <article class="col-12 col-md-6 col-xl-3">
+            <div class="metric-card h-100 shadow-sm">
+                <span>Reservas visibles</span>
+                <strong>{{ stats.reservations }}</strong>
+            </div>
+        </article>
+        <article class="col-12 col-md-6 col-xl-3">
+            <div class="metric-card h-100 shadow-sm">
+                <span>Servicios visibles</span>
+                <strong>{{ stats.services }}</strong>
+            </div>
+        </article>
+        {% if isAdmin %}
+            <article class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card h-100 shadow-sm">
+                    <span>Clientes</span>
+                    <strong>{{ stats.clients }}</strong>
+                </div>
+            </article>
+            <article class="col-12 col-md-6 col-xl-3">
+                <div class="metric-card h-100 shadow-sm">
+                    <span>Empleados</span>
+                    <strong>{{ stats.employees }}</strong>
+                </div>
+            </article>
+        {% endif %}
+    </section>
+
+    <section class="row g-4">
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100 shadow-sm">
+                <h2>Estado del MVP</h2>
+                <ul class="stack-list">
+                    <li>Login con Symfony Security.</li>
+                    <li>Reservas con validacion de solapes y calculo automatico del fin.</li>
+                    <li>Permisos por rol y voters para reservas y servicios.</li>
+                    <li>Despliegue preparado sobre app + PostgreSQL.</li>
+                </ul>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100 shadow-sm">
+                <h2>Accesos rapidos</h2>
+                <div class="actions">
+                    <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_agenda') }}">Abrir agenda</a>
+                    <a class="btn btn-success rounded-pill px-4" href="{{ path('app_reservations_index') }}">Ver reservas</a>
+                    <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_services_index') }}">Ver servicios</a>
+                    {% if isAdmin %}
+                        <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_new') }}">Crear reserva</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100 shadow-sm">
+                <h2>Sesion actual</h2>
+                <p>Usuario: <strong>{{ currentUser.email }}</strong></p>
+                <p>Empresa: <strong>{{ currentUser.company.name }}</strong></p>
+                <p>Roles: <strong>{{ currentUser.roles|join(', ') }}</strong></p>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100 shadow-sm">
+                <h2>Siguiente fase natural</h2>
+                <p>
+                    Desde aqui ya se puede seguir con permisos mas finos, agenda avanzada, mas seeds,
+                    mejoras de validacion y refinado del backoffice sin rehacer la base.
+                </p>
+            </div>
+        </article>
+    </section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Bloqueos{% endblock %}
+{% block page_title %}Bloqueos y ausencias{% endblock %}
+
+{% block body %}
+    {% embed 'ui/_filters_panel.html.twig' with {description: 'Gestiona ausencias, pausas y bloqueos del equipo.'} %}
+        {% block filters %}
+            <div class="d-flex flex-wrap gap-3 align-items-start w-100">
+                <form class="filter-grid flex-grow-1" method="get">
+                    <select class="form-select" name="employee">
+                        <option value="">Todos los empleados</option>
+                        {% for employee in employees %}
+                            <option value="{{ employee.id }}" {{ selectedEmployeeId == employee.id ? 'selected' : '' }}>{{ employee.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-success rounded-pill px-4" type="submit">Filtrar</button>
+                    {% if selectedEmployeeId %}
+                        <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_staff_time_blocks_index') }}">Limpiar</a>
+                    {% endif %}
+                </form>
+
+                <a class="btn btn-success rounded-pill px-4" href="{{ path('app_staff_time_blocks_new') }}">Nuevo bloqueo</a>
+            </div>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Bloqueos configurados', subtitle: 'Los bloques impiden reservar o reflejan indisponibilidad operativa.'} %}
+        {% block head %}
+            <th>Empleado</th>
+            <th>Tipo</th>
+            <th>Titulo</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for timeBlock in timeBlocks %}
+                <tr>
+                    <td>{{ timeBlock.employee.name }}</td>
+                    <td>{{ timeBlock.type.label }}</td>
+                    <td>{{ timeBlock.label }}</td>
+                    <td>{{ timeBlock.startDateTime|date('d/m/Y H:i') }}</td>
+                    <td>{{ timeBlock.endDateTime|date('d/m/Y H:i') }}</td>
+                    <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_staff_time_blocks_edit', {id: timeBlock.id}) }}">Editar</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="py-5">
+                        {% include 'ui/_empty_state.html.twig' with {
+                            title: 'No hay bloqueos registrados',
+                            description: 'Configura ausencias, pausas o bloqueos para que la agenda represente la disponibilidad real.',
+                            primary_label: 'Crear bloqueo',
+                            primary_href: path('app_staff_time_blocks_new')
+                        } %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

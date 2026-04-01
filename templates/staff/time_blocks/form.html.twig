@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | {{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <section class="form-card">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-12 col-md-6">{{ form_row(form.employee) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.type) }}</div>
+                <div class="col-12">{{ form_row(form.label) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.startDateTime) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.endDateTime) }}</div>
+                <div class="col-12">{{ form_row(form.notes) }}</div>
+            </div>
+
+            <div class="actions mt-3">
+                <button class="btn btn-success rounded-pill px-4" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_staff_time_blocks_index') }}">Volver</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

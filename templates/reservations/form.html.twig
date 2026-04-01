@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | {{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <section class="form-card">
+        {{ form_start(form) }}
+            {{ form_row(form.client) }}
+            {{ form_row(form.service) }}
+            {{ form_row(form.employee) }}
+            {{ form_row(form.startDateTime) }}
+            {{ form_row(form.status) }}
+            {{ form_row(form.internalNotes) }}
+
+            <div class="actions">
+                <button class="btn btn-success rounded-pill px-4" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_reservations_index') }}">Volver</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

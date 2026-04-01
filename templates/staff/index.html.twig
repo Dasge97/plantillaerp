@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Equipo{% endblock %}
+{% block page_title %}Equipo{% endblock %}
+
+{% block body %}
+    {% embed 'ui/_list_toolbar.html.twig' with {description: 'Gestion del equipo con cuenta de acceso y servicios asignados.'} %}
+        {% block actions %}
+            <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_staff_time_blocks_index') }}">Bloqueos</a>
+            <a class="btn btn-success rounded-pill px-4" href="{{ path('app_staff_new') }}">Nuevo empleado</a>
+        {% endblock %}
+    {% endembed %}
+
+    {% embed 'ui/_data_table.html.twig' with {class: 'mt-4', title: 'Equipo operativo', subtitle: 'Usuarios vinculados a empleados y servicios asignados.'} %}
+        {% block head %}
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Servicios</th>
+            <th>Estado</th>
+            <th></th>
+        {% endblock %}
+
+        {% block body_rows %}
+            {% for employee in employees %}
+                <tr>
+                    <td>{{ employee.name }}</td>
+                    <td>{{ employee.user.email }}</td>
+                    <td>{{ employee.services|length }}</td>
+                    <td>{% include 'ui/_boolean_badge.html.twig' with {active: employee.isActive} %}</td>
+                    <td><a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_staff_edit', {id: employee.id}) }}">Editar</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="py-5">
+                        {% include 'ui/_empty_state.html.twig' with {
+                            title: 'Todavia no hay empleados',
+                            description: 'Crea el primer miembro del equipo para asignarle servicios y operar el calendario de reservas.',
+                            primary_label: 'Crear empleado',
+                            primary_href: path('app_staff_new')
+                        } %}
+                    </td>
+                </tr>
+            {% endfor %}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

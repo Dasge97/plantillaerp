@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Configuracion{% endblock %}
+{% block page_title %}Configuracion de instancia{% endblock %}
+
+{% block body %}
+    <section class="row g-4">
+        <article class="col-12 col-xl-7">
+            <div class="form-card">
+                <h2 class="h5 mb-3">Datos base del negocio</h2>
+                {{ form_start(form) }}
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">{{ form_row(form.name) }}</div>
+                        <div class="col-12 col-md-6">{{ form_row(form.slug) }}</div>
+                        <div class="col-12 col-md-4">{{ form_row(form.timezone) }}</div>
+                        <div class="col-12 col-md-4">{{ form_row(form.currency) }}</div>
+                        <div class="col-12 col-md-4">{{ form_row(form.contactPhone) }}</div>
+                        <div class="col-12 col-md-6">{{ form_row(form.bookingIntervalMinutes) }}</div>
+                        <div class="col-12 col-md-3">{{ form_row(form.brandPrimaryColor) }}</div>
+                        <div class="col-12 col-md-3">{{ form_row(form.brandAccentColor) }}</div>
+                    </div>
+
+                    <div class="actions mt-3">
+                        <button class="btn btn-success rounded-pill px-4" type="submit">Guardar configuracion</button>
+                        <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_home') }}">Volver</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-5">
+            <div class="page-card h-100">
+                <h2 class="h5 mb-3">Vista previa de la instancia</h2>
+                <p><strong>Negocio</strong> {{ company.name }}</p>
+                <p><strong>Zona horaria</strong> {{ company.timezone }}</p>
+                <p><strong>Moneda</strong> {{ company.currency }}</p>
+                <p><strong>Telefono</strong> {{ company.contactPhone ?: 'Sin definir' }}</p>
+                <p><strong>Intervalo de agenda</strong> {{ company.bookingIntervalMinutes }} minutos</p>
+                <div class="d-flex gap-3 mt-3">
+                    <span class="brand-chip" style="background: {{ company.brandPrimaryColor }};"></span>
+                    <span class="brand-chip" style="background: {{ company.brandAccentColor }};"></span>
+                </div>
+            </div>
+        </article>
+    </section>
+{% endblock %}

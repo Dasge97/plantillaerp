@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | {{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block body %}
+    <section class="form-card">
+        {{ form_start(form) }}
+            <div class="row g-3">
+                <div class="col-12 col-md-6">{{ form_row(form.name) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.email) }}</div>
+                <div class="col-12">{{ form_row(form.plainPassword) }}</div>
+                <div class="col-12">{{ form_row(form.services) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.workdayStartTime) }}</div>
+                <div class="col-12 col-md-6">{{ form_row(form.workdayEndTime) }}</div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Dias laborables</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        {{ form_row(form.worksOnMonday) }}
+                        {{ form_row(form.worksOnTuesday) }}
+                        {{ form_row(form.worksOnWednesday) }}
+                        {{ form_row(form.worksOnThursday) }}
+                        {{ form_row(form.worksOnFriday) }}
+                        {{ form_row(form.worksOnSaturday) }}
+                        {{ form_row(form.worksOnSunday) }}
+                    </div>
+                </div>
+                <div class="col-12">{{ form_row(form.isActive) }}</div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-success rounded-pill px-4" type="submit">Guardar</button>
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_staff_index') }}">Volver</a>
+            </div>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

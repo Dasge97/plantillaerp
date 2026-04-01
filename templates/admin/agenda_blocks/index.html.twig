@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Agenda materializada{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h1 class="h4 mb-0">Agenda materializada</h1>
+            <p class="text-muted mb-0">Bloques de agenda calculados: turnos, reservas y bloqueos.</p>
+        </div>
+        <form method="post" action="{{ path('app_admin_agenda_blocks_rebuild') }}" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('agenda_blocks_rebuild') }}">
+            <input type="hidden" name="from" value="{{ filters.from|date('Y-m-d H:i') }}">
+            <input type="hidden" name="to" value="{{ filters.to|date('Y-m-d H:i') }}">
+            <input type="hidden" name="employee" value="{{ filters.employee }}">
+            <button class="btn btn-success" type="submit">Recalcular rango</button>
+        </form>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Desde</label>
+                    <input type="text" class="form-control" name="from" value="{{ filters.from|date('Y-m-d 00:00') }}" placeholder="2026-03-31 00:00">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Hasta</label>
+                    <input type="text" class="form-control" name="to" value="{{ filters.to|date('Y-m-d 23:59') }}" placeholder="2026-03-31 23:59">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Profesional</label>
+                    <select class="form-select" name="employee">
+                        <option value="">Todos</option>
+                        {% for employee in employees %}
+                            <option value="{{ employee.id }}" {% if filters.employee == employee.id %}selected{% endif %}>{{ employee.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Profesional</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Inicio</th>
+                            <th>Fin</th>
+                            <th>Origen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if blocks is empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-muted">No hay bloques en el rango.</td></tr>
+                        {% else %}
+                            {% for block in blocks %}
+                                <tr>
+                                    <td>{{ block.employee.name }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary text-uppercase">{{ block.type.value }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ block.status.value == 'busy' ? 'bg-danger' : (block.status.value == 'blocked' ? 'bg-warning text-dark' : 'bg-success') }}">{{ block.status.value }}</span>
+                                    </td>
+                                    <td>{{ block.startDateTime|date('Y-m-d H:i') }}</td>
+                                    <td>{{ block.endDateTime|date('Y-m-d H:i') }}</td>
+                                    <td>
+                                        {% if block.type.value == 'reservation' and block.sourceId %}
+                                            <a href="{{ path('app_reservations_show', {id: block.sourceId}) }}">Reserva</a>
+                                        {% elseif block.type.value == 'manual_block' and block.sourceId %}
+                                            <a href="{{ path('app_staff_time_blocks_edit', {id: block.sourceId}) }}">Bloqueo</a>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

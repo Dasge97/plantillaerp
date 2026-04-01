@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | Busqueda por codigo{% endblock %}
+{% block page_title %}Busqueda por codigo{% endblock %}
+
+{% block body %}
+    <section class="page-card">
+        <form class="filter-grid filter-grid--lookup" method="get">
+            <input class="form-control" type="text" name="code" value="{{ code }}" placeholder="Introduce el codigo de reserva">
+            <button class="btn btn-success rounded-pill px-4" type="submit">Buscar</button>
+        </form>
+    </section>
+
+    {% if code %}
+        <section class="page-card" style="margin-top: 20px;">
+            {% if reservation %}
+                <h2>Reserva encontrada</h2>
+                <p><strong>Cliente</strong> {{ reservation.client.name }}</p>
+                <p><strong>Servicio</strong> {{ reservation.service.name }}</p>
+                <p><strong>Empleado</strong> {{ reservation.employee.name }}</p>
+                <p><strong>Inicio</strong> {{ reservation.startDateTime|date('d/m/Y H:i') }}</p>
+                <p><strong>Estado</strong> {% include 'ui/_status_badge.html.twig' with {status: reservation.status} %}</p>
+            {% else %}
+                <p>No existe ninguna reserva con ese codigo.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

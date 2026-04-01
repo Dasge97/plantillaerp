@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PlantillaERP | {{ service.name }}{% endblock %}
+{% block page_title %}{{ service.name }}{% endblock %}
+
+{% block body %}
+    <section class="row g-4">
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100">
+            <h2>Ficha del servicio</h2>
+            <p><strong>Precio</strong> {{ service.price.format }}</p>
+            <p><strong>Duracion</strong> {{ service.durationMinutes }} minutos</p>
+            <p><strong>Estado</strong> {{ service.isActive ? 'Activo' : 'Inactivo' }}</p>
+            </div>
+        </article>
+
+        <article class="col-12 col-xl-6">
+            <div class="page-card h-100">
+            <h2>Equipo asignado</h2>
+            <ul class="stack-list">
+                {% for employee in service.employees %}
+                    <li>{{ employee.name }}</li>
+                {% else %}
+                    <li>Sin empleados asignados.</li>
+                {% endfor %}
+            </ul>
+            </div>
+        </article>
+    </section>
+
+    {% if isAdmin %}
+        <div class="actions" style="margin-top: 20px;">
+            <a class="btn btn-success rounded-pill px-4" href="{{ path('app_services_edit', {id: service.id}) }}">Editar</a>
+            <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('app_services_index') }}">Volver al listado</a>
+        </div>
+    {% endif %}
+{% endblock %}

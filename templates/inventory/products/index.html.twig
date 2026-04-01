@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inventario{% endblock %}
+{% block page_title %}Inventario{% endblock %}
+
+{% block body %}
+    <section class="page-card mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <p class="mb-1 text-body-secondary">Control de stock para productos físicos.</p>
+            </div>
+            <div class="actions">
+                <a class="btn btn-success rounded-pill px-3" href="{{ path('app_inventory_products_new') }}">Nuevo producto</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="table-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h2 class="h5 mb-0">Productos</h2>
+                <p class="mb-0 text-body-secondary">Stock actual y mínimo configurado.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nombre</th>
+                        <th class="text-end">Stock</th>
+                        <th class="text-end">Mínimo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    {% set item = (items|filter(i => i.product.id == product.id)|first) %}
+                    {% set stock = item ? item.stockCurrent : 0 %}
+                    {% set stockMin = item ? item.stockMinimum : 0 %}
+                    <tr>
+                        <td>{{ product.sku }}</td>
+                        <td>{{ product.name }}</td>
+                        <td class="text-end">{{ stock }}</td>
+                        <td class="text-end">
+                            {% if stock <= stockMin %}
+                                <span class="badge bg-warning text-dark">{{ stockMin }}</span>
+                            {% else %}
+                                {{ stockMin }}
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_inventory_products_adjust', {id: product.id}) }}">Movimiento</a>
+                                <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('app_inventory_products_edit', {id: product.id}) }}">Editar</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-body-secondary">Sin productos registrados.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

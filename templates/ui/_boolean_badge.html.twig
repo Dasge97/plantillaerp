@@ -1,0 +1,5 @@
+{% set value = active ? true : false %}
+{% set label = value ? active_label|default('Activo') : inactive_label|default('Inactivo') %}
+{% set badgeClass = value ? 'text-bg-success' : 'text-bg-secondary' %}
+
+<span class="badge rounded-pill {{ badgeClass }} erp-status-badge">{{ label }}</span>
